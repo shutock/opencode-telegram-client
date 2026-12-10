@@ -21,6 +21,32 @@ bot) through [teleproto](https://www.npmjs.com/package/teleproto).
 
 ## Install
 
+### Ask your agent
+
+Paste this into OpenCode. The agent installs the plugin and sets up the
+permission rule; you only run the sign-in yourself, since it needs the code
+Telegram sends you.
+
+```text
+Install the OpenCode plugin github:shutock/opencode-telegram-client
+(https://github.com/shutock/opencode-telegram-client). Read its README first.
+
+1. Run `opencode plugin add github:shutock/opencode-telegram-client`.
+2. In my global ~/.config/opencode/opencode.json, add this rule to
+   "permissions", keeping every other setting as it is:
+   { "action": "telegram", "resource": "*", "effect": "ask" }
+3. Ask me whether agents should be able to send Telegram messages as me. Only
+   if I say yes, change the plugin's entry to
+   { "package": "github:shutock/opencode-telegram-client", "options": { "write": true } }.
+4. Don't sign in to Telegram yourself: it needs my phone code and 2FA password.
+   Tell me to get an api_id and api_hash at https://my.telegram.org → API
+   development tools, then to run this in my own terminal:
+   bunx -p github:shutock/opencode-telegram-client opencode-telegram-login
+5. When I say I've signed in, call telegram.me to check that it works.
+```
+
+### Manual
+
 **1. Sign in to Telegram.** This asks for your `api_id`, `api_hash`, phone
 number, the code Telegram sends you and your 2FA password, if you have one:
 
