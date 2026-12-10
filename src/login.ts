@@ -12,13 +12,13 @@ import { createInterface } from "node:readline/promises";
 import { Logger, TelegramClient } from "teleproto";
 import { LogLevel } from "teleproto/extensions/Logger";
 import { StringSession } from "teleproto/sessions";
-import { DEVICE_MODEL, FILE, loadLogin, saveLogin } from "./store";
+import { DEVICE_MODEL, FILE, loadLogin, saveLogin } from "~/store";
 
 const rl = createInterface({ input: process.stdin, output: process.stdout });
 const ask = async (question: string) => (await rl.question(question)).trim();
 
 /** Reads a line without echoing it, for the 2FA password. */
-async function askHidden(question: string): Promise<string> {
+const askHidden = async (question: string): Promise<string> => {
   const { stdin, stdout } = process;
   if (!stdin.isTTY) return ask(question);
   rl.pause();
@@ -46,7 +46,7 @@ async function askHidden(question: string): Promise<string> {
     };
     stdin.on("data", onData);
   });
-}
+};
 
 const existing = await loadLogin();
 const apiId = Number(existing?.apiId ?? (await ask("api_id: ")));

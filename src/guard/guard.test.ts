@@ -1,7 +1,13 @@
 import { describe, expect, test } from "bun:test";
 import type { TelegramClient } from "teleproto";
 
-import { isReadOnlyRequest, makeReadOnly, ReadOnlyError } from "./read-only.ts";
+import {
+  guardClient,
+  isAllowedRequest,
+  isReadOnlyRequest,
+  makeReadOnly,
+  ReadOnlyError,
+} from "./guard.ts";
 
 describe("isReadOnlyRequest", () => {
   test.each([
@@ -80,5 +86,64 @@ describe("makeReadOnly", () => {
       "refused messages.SendMessage",
     );
     expect(calls).toEqual([]);
+  });
+});
+
+describe("write mode", () => {
+  test("allows sending messages, and still every read", () => {
+    expect(
+      isAllowedRequest({ className: "messages.SendMessage" }, "write"),
+    ).toBe(true);
+    expect(
+      isAllowedRequest({ className: "messages.GetHistory" }, "write"),
+    ).toBe(true);
+    expect(
+      isAllowedRequest(
+        {
+          className: "InvokeWithLayer",
+          query: { className: "messages.SendMessage" },
+        },
+        "write",
+      ),
+    ).toBe(true);
+  });
+
+  test.each([
+    "messages.EditMessage",
+    "messages.DeleteMessages",
+    "messages.ForwardMessages",
+    "messages.SendMedia",
+    "messages.ReadHistory",
+    "messages.SendReaction",
+    "account.UpdateProfile",
+    "auth.SignIn",
+    "messages.GetBotCallbackAnswer",
+  ])("still refuses %s", (className) => {
+    expect(isAllowedRequest({ className }, "write")).toBe(false);
+  });
+
+  test("read mode refuses sending", () => {
+    expect(
+      isAllowedRequest({ className: "messages.SendMessage" }, "read"),
+    ).toBe(false);
+  });
+
+  test("guardClient lets sends through only in write mode", async () => {
+    const guarded = (mode: "read" | "write") => {
+      const client = {
+        invoke: async (_request: unknown) => "ok",
+        invokeWithSender: async (_request: unknown) => "ok",
+      };
+      guardClient(client as unknown as TelegramClient, mode);
+      return client;
+    };
+    const send = { className: "messages.SendMessage" };
+    const edit = { className: "messages.EditMessage" };
+
+    expect(await guarded("write").invoke(send)).toBe("ok");
+    expect(() => guarded("read").invoke(send)).toThrow(ReadOnlyError);
+    expect(() => guarded("write").invokeWithSender(edit)).toThrow(
+      "can only read and send messages",
+    );
   });
 });

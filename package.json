@@ -1,12 +1,32 @@
 {
   "name": "opencode-telegram-client",
   "version": "0.1.0",
-  "description": "Read-only access to your Telegram account for OpenCode agents",
+  "description": "OpenCode plugin that lets agents read your Telegram account, and optionally send messages you approve",
+  "keywords": [
+    "opencode",
+    "opencode-plugin",
+    "telegram",
+    "mtproto",
+    "agent",
+    "ai"
+  ],
+  "license": "MIT",
+  "author": "Den Shutock <den@shutock.com>",
   "private": true,
   "type": "module",
   "exports": {
     ".": "./src/index.ts"
   },
+  "bin": {
+    "opencode-telegram-login": "./src/login.ts"
+  },
+  "files": [
+    "src",
+    "!src/**/*.test.ts",
+    "tsconfig.json",
+    "README.md",
+    "LICENSE"
+  ],
   "scripts": {
     "login": "bun src/login.ts",
     "format": "bun fmt",
@@ -21,5 +41,8 @@
   },
   "devDependencies": {
     "@types/bun": "^1.4.5"
+  },
+  "engines": {
+    "bun": ">=1.4.5"
   }
 }
