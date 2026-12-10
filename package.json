@@ -9,14 +9,17 @@
   },
   "scripts": {
     "login": "bun src/login.ts",
-    "typecheck": "tsc -p ."
+    "format": "bun fmt",
+    "lint": "bun lint",
+    "typecheck": "bun check",
+    "test": "bun test",
+    "ci": "bun fmt --check && bun lint && bun check && bun test"
   },
   "dependencies": {
     "@opencode/plugin": "^2.5.1",
     "teleproto": "^1.236.0"
   },
   "devDependencies": {
-    "@types/bun": "^1.4.5",
-    "typescript": "^7.0.2"
+    "@types/bun": "^1.4.5"
   }
 }

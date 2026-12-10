@@ -63,6 +63,13 @@ and delete the session file.
 
 ## Development
 
+Formatting, linting, type checking and tests all use Bun's built-in tools
+(`bun lint` needs Bun 1.4.6 or later):
+
 ```sh
-bun run typecheck
+bun fmt     # format (bun fmt --check to only check)
+bun lint    # lint (bun lint --fix to fix)
+bun check   # type check
+bun test    # run the tests
+bun run ci  # all four, without writing
 ```
