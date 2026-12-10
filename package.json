@@ -1,0 +1,22 @@
+{
+  "name": "opencode-telegram-client",
+  "version": "0.1.0",
+  "description": "Read-only access to your Telegram account for OpenCode agents",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./src/index.ts"
+  },
+  "scripts": {
+    "login": "bun src/login.ts",
+    "typecheck": "tsc -p ."
+  },
+  "dependencies": {
+    "@opencode/plugin": "^2.5.1",
+    "teleproto": "^1.236.0"
+  },
+  "devDependencies": {
+    "@types/bun": "^1.4.5",
+    "typescript": "^7.0.2"
+  }
+}
