@@ -4,25 +4,24 @@ import type { ToolContext } from "~/tools/shared";
 
 type AssertInput = Parameters<Plugin.Context["permission"]["assert"]>[0];
 
-/** Resources of sends start with this; reads use `chat:<id>`, `me`, `dialogs`, `search`. */
-const SEND = "send:";
+/** Resources of sends start with this; see requireSendApproval. */
+export const SEND = "send: ";
 
 export interface Permissions {
   /**
    * Asks before reading. This needs `{ "action": "telegram", "resource": "*",
    * "effect": "ask" }` in the config's `permissions`: OpenCode allows unknown
-   * actions by default. "Always allow" saves the resource (`chat:<id>`) for
-   * the project.
+   * actions by default. The prompt shows `resource`; "Always allow" saves
+   * `save` (default: the resource itself) for the project.
    */
   approve: (
     context: ToolContext,
-    resource: string,
-    title?: string,
+    request: { resource: string; save?: string; title?: string },
   ) => Promise<void>;
   /** Asks before sending `text` to a chat. Never saved: every send asks. */
   approveSend: (
     context: ToolContext,
-    send: { chatId: string; chat: string; text: string; title: string },
+    send: { label: string; text: string; title: string },
   ) => Promise<void>;
 }
 
@@ -44,17 +43,18 @@ export const createPermissions = (ctx: Plugin.Context): Permissions => {
     } as AssertInput);
 
   return {
-    approve: (context, resource, title) =>
-      assert(context, resource, [resource], title ? { title } : undefined),
-    approveSend: (context, { chatId, chat, text, title }) =>
-      assert(context, `${SEND}chat:${chatId}`, [], { title, chat, text }),
+    approve: (context, { resource, save = resource, title }) =>
+      assert(context, resource, [save], title ? { title } : undefined),
+    approveSend: (context, { label, text, title }) =>
+      assert(context, `${SEND}${label}`, [], { title, chat: label, text }),
   };
 };
 
 /**
  * Makes every send ask, whatever the rules say: OpenCode allows actions it has
- * no rule for, and a saved "always allow" would let the model send anything to
- * that chat unseen. A configured `deny` still wins (it never reaches the hook).
+ * no rule for, and a saved "always allow" (for reading a chat, say) could
+ * otherwise match a send. A configured `deny` still wins (it never reaches the
+ * hook).
  */
 export const requireSendApproval = (ctx: Plugin.Context) =>
   ctx.permission.hook("evaluate", (event) => {

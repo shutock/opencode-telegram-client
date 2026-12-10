@@ -51,7 +51,10 @@ export const dialogs = ({ connection, permissions }: ToolDeps): ToolInfo => ({
       unreadOnly?: boolean;
       archived?: boolean;
     };
-    await permissions.approve(context, "dialogs", "List your Telegram chats");
+    await permissions.approve(context, {
+      resource: "dialogs",
+      title: "List your Telegram chats",
+    });
     const max = clamp(limit, 30, 200);
     const filtering = Boolean(query || unreadOnly);
 

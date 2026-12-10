@@ -34,28 +34,40 @@ const toolContext = {
 describe("createPermissions", () => {
   test("reads can be saved as always allowed", async () => {
     const { ctx, asserted } = fakeContext();
-    await createPermissions(ctx).approve(toolContext, "chat:42", "Read it");
+    await createPermissions(ctx).approve(toolContext, {
+      resource: "Alice @alice (id: 42)",
+      save: "* (id: 42)",
+      title: "Read it",
+    });
     expect(asserted[0]).toMatchObject({
       action: "telegram",
-      resources: ["chat:42"],
-      save: ["chat:42"],
+      resources: ["Alice @alice (id: 42)"],
+      save: ["* (id: 42)"],
       metadata: { title: "Read it" },
+    });
+  });
+
+  test("without a save pattern, saves the resource itself", async () => {
+    const { ctx, asserted } = fakeContext();
+    await createPermissions(ctx).approve(toolContext, { resource: "dialogs" });
+    expect(asserted[0]).toMatchObject({
+      resources: ["dialogs"],
+      save: ["dialogs"],
     });
   });
 
   test("sends show the text and are never saved", async () => {
     const { ctx, asserted } = fakeContext();
     await createPermissions(ctx).approveSend(toolContext, {
-      chatId: "42",
-      chat: "Alice",
+      label: "Alice @alice (id: 42)",
       text: "hi",
       title: "Send to Alice: hi",
     });
     expect(asserted[0]).toMatchObject({
       action: "telegram",
-      resources: ["send:chat:42"],
+      resources: ["send: Alice @alice (id: 42)"],
       save: [],
-      metadata: { chat: "Alice", text: "hi" },
+      metadata: { chat: "Alice @alice (id: 42)", text: "hi" },
     });
   });
 });
@@ -72,7 +84,7 @@ describe("requireSendApproval", () => {
     expect(
       await run({
         action: "telegram",
-        resources: ["send:chat:42"],
+        resources: ["send: Alice (id: 42)"],
         effect: "allow",
       }),
     ).toBe("ask");
@@ -87,7 +99,7 @@ describe("requireSendApproval", () => {
       }),
     ).toBe("allow");
     expect(
-      await run({ action: "edit", resources: ["send:x"], effect: "allow" }),
+      await run({ action: "edit", resources: ["send: x"], effect: "allow" }),
     ).toBe("allow");
   });
 });

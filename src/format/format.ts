@@ -29,6 +29,22 @@ export const entityType = (entity?: Entity) => {
 export const displayName = (entity?: unknown) =>
   entity ? utils.getDisplayName(entity as Entity) || undefined : undefined;
 
+/**
+ * How a chat is named in permission prompts: "Name Surname @username (id: 123)".
+ * The id always comes last, so `* (id: 123)` matches the chat whatever its
+ * name is now.
+ */
+export const chatLabel = (entity: Entity) => {
+  const username =
+    "username" in entity && entity.username ? `@${entity.username}` : "";
+  const name = [displayName(entity), username].filter(Boolean).join(" ");
+  return `${name || "Unknown chat"} (id: ${utils.getPeerId(entity)})`;
+};
+
+/** The pattern that matches one chat's label, whatever the chat is called. */
+export const chatPattern = (entity: Entity) =>
+  `* (id: ${utils.getPeerId(entity)})`;
+
 export const describeEntity = (entity: Entity) => {
   return {
     id: utils.getPeerId(entity),

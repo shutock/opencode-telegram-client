@@ -66,12 +66,11 @@ export const send = ({ connection, permissions }: ToolDeps): ToolInfo => ({
       );
 
     return connection.withClient(async (client) => {
-      const { entity, id, name } = await resolveChat(client, chat);
+      const { entity, label } = await resolveChat(client, chat);
       await permissions.approveSend(context, {
-        chatId: id,
-        chat: name ?? chat,
+        label,
         text,
-        title: `Send to Telegram chat “${name ?? chat}”: ${truncate(text, 300)}`,
+        title: `Send to Telegram chat ${label}: ${truncate(text, 300)}`,
       });
 
       const sent = await client.sendMessage(entity, {

@@ -1,8 +1,8 @@
 import type { Plugin } from "@opencode/plugin";
-import { utils, type TelegramClient } from "teleproto";
+import type { TelegramClient } from "teleproto";
 
 import type { Connection } from "~/client";
-import { displayName, type Entity } from "~/format";
+import { chatLabel, chatPattern, displayName, type Entity } from "~/format";
 import type { Permissions } from "~/permissions";
 
 type ToolEditor = Parameters<
@@ -49,9 +49,9 @@ export const resolveChat = async (client: TelegramClient, chat: string) => {
   const entity = (await client.getEntity(toEntityLike(chat))) as Entity;
   return {
     entity,
-    id: String(utils.getPeerId(entity)),
-    resource: `chat:${utils.getPeerId(entity)}`,
     name: displayName(entity),
+    /** "Name Surname @username (id: 123)", what permission prompts show. */
+    label: chatLabel(entity),
   };
 };
 
@@ -63,10 +63,10 @@ export const approveChat = async (
   chat: string,
 ) => {
   const resolved = await resolveChat(client, chat);
-  await permissions.approve(
-    context,
-    resolved.resource,
-    `Read Telegram chat “${resolved.name ?? chat}”`,
-  );
+  await permissions.approve(context, {
+    resource: resolved.label,
+    save: chatPattern(resolved.entity),
+    title: `Read Telegram chat ${resolved.label}`,
+  });
   return resolved;
 };

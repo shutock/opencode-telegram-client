@@ -12,7 +12,10 @@ export const me = ({ connection, permissions }: ToolDeps): ToolInfo => ({
   input: { type: "object", properties: {}, additionalProperties: false },
   options: toolOptions,
   execute: async (_input, context) => {
-    await permissions.approve(context, "me", "Read your Telegram profile");
+    await permissions.approve(context, {
+      resource: "me",
+      title: "Read your Telegram profile",
+    });
     return connection.withClient(async (client) => {
       const me = await client.getMe();
       return json({

@@ -29,11 +29,10 @@ export const search = ({ connection, permissions }: ToolDeps): ToolInfo => ({
   options: toolOptions,
   execute: async (input, context) => {
     const { query, limit } = input as { query: string; limit?: number };
-    await permissions.approve(
-      context,
-      "search",
-      `Search all your Telegram chats for “${query}”`,
-    );
+    await permissions.approve(context, {
+      resource: "search",
+      title: `Search all your Telegram chats for “${query}”`,
+    });
     return connection.withClient(async (client) => {
       const messages = await client.getMessages(undefined, {
         search: query,

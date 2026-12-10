@@ -122,16 +122,26 @@ A chat is `me` (Saved Messages), a username, a `t.me/…` link or an id from
 
 With the rule from [Install](#install), OpenCode asks before:
 
-| Resource    | When                                                            |
-| ----------- | --------------------------------------------------------------- |
-| `chat:<id>` | a chat is read by `chat`, `messages` or `media`                 |
-| `dialogs`   | your chat list is read                                          |
-| `me`        | your profile is read                                            |
-| `search`    | all chats are searched                                          |
-| `send:*`    | a message is sent ([write mode](#write-mode)); this always asks |
+| Resource (what the prompt shows)          | When                                                            |
+| ----------------------------------------- | --------------------------------------------------------------- |
+| `Name Surname @username (id: 1234567890)` | a chat is read by `chat`, `messages` or `media`                 |
+| `dialogs`                                 | your chat list is read                                          |
+| `me`                                      | your profile is read                                            |
+| `search`                                  | all chats are searched                                          |
+| `send: Name Surname @username (id: …)`    | a message is sent ([write mode](#write-mode)); this always asks |
 
-**Allow always** saves that one resource for the project, so the same chat
-isn't asked about again. Sends can't be saved.
+Groups and channels show their title, and the parts a chat doesn't have are
+left out.
+
+**Allow always** on a chat saves `* (id: 1234567890)` for the project, so that
+chat isn't asked about again, even after it's renamed. Sends can't be saved.
+
+The same patterns work in your own rules, for example to keep agents out of
+one chat entirely (no reading, no sending):
+
+```jsonc
+{ "action": "telegram", "resource": "* (id: 1234567890)", "effect": "deny" }
+```
 
 ## Read-only
 
